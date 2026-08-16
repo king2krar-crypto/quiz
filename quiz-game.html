@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي المعرفة — ٢٠ مرحلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg0:#16130c;
+    --bg1:#221b10;
+    --card:#2b2215;
+    --card2:#332819;
+    --ink:#f6f1e6;
+    --muted:#b8ab92;
+    --gold:#c9a95c;
+    --gold-dark:#8f7228;
+    --gold-soft:#e8d9ac;
+    --line:#4a3c26;
+    --ok:#4caf7d;
+    --err:#d65a5a;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(201,169,92,.16), transparent 60%),
+      radial-gradient(800px 500px at 0% 110%, rgba(201,169,92,.10), transparent 60%),
+      linear-gradient(160deg,var(--bg0),var(--bg1));
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:16px;width:100%}
+  header.top{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-weight:900;font-size:1.15rem;letter-spacing:.3px;
+  }
+  .brand .logo{
+    width:40px;height:40px;border-radius:12px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    display:grid;place-items:center;font-size:1.3rem;
+    box-shadow:var(--shadow);
+  }
+  .progress{display:flex;gap:5px;flex-wrap:wrap;margin-inline-start:auto}
+  .dot{
+    width:13px;height:13px;border-radius:50%;
+    background:var(--card2);border:1px solid var(--line);
+  }
+  .dot.done{background:var(--gold-dark);border-color:var(--gold)}
+  .dot.now{background:var(--gold);box-shadow:0 0 0 3px rgba(201,169,92,.25);transform:scale(1.15)}
+
+  main{flex:1;display:flex;flex-direction:column}
+  .screen{display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px 0;text-align:center;animation:fade .4s ease}
+  .screen.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:26px;width:100%;max-width:720px;
+  }
+  h1.big{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:900;margin-bottom:6px}
+  .sub{color:var(--muted);margin-bottom:22px;font-size:1.05rem}
+  .icon-big{font-size:3rem;animation:pop .5s ease}
+
+  .mode{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+  @media(max-width:560px){.mode{grid-template-columns:1fr}}
+  .mode button{
+    font-family:inherit;cursor:pointer;color:var(--ink);text-align:center;
+    background:var(--card2);border:2px solid var(--line);border-radius:14px;
+    padding:22px 14px;transition:.15s;
+  }
+  .mode button .mi{font-size:1.9rem;display:block;margin-bottom:8px}
+  .mode button .mt{font-weight:900;font-size:1.05rem;display:block}
+  .mode button .md{color:var(--muted);font-size:.85rem;display:block;margin-top:4px}
+  .mode button.on{border-color:var(--gold);background:rgba(201,169,92,.12)}
+  .mode button:hover{border-color:var(--gold);transform:translateY(-2px)}
+
+  .pcount{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 24px}
+  .pcount button{
+    font-family:inherit;font-size:1.5rem;font-weight:900;color:var(--ink);
+    width:58px;height:58px;border-radius:14px;cursor:pointer;
+    background:var(--card2);border:2px solid var(--line);transition:.15s;
+  }
+  .pcount button:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .pcount button.on{background:var(--gold-dark);border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,92,.25)}
+
+  .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+  .nfield{display:flex;flex-direction:column;gap:6px;text-align:right}
+  .nfield label{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:8px}
+  .chip{width:16px;height:16px;border-radius:50%;display:inline-block;flex:none}
+  .nfield input{
+    font-family:inherit;font-size:1rem;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;
+    transition:.15s;
+  }
+  .nfield input:focus{border-color:var(--gold)}
+
+  .btn{
+    font-family:inherit;font-size:1.05rem;font-weight:800;color:#1a1408;cursor:pointer;
+    background:linear-gradient(135deg,var(--gold-soft),var(--gold));
+    border:none;border-radius:12px;padding:13px 34px;transition:.15s;box-shadow:var(--shadow);
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:transparent;color:var(--gold-soft);border:2px solid var(--gold);box-shadow:none}
+  .btn.sm{padding:9px 20px;font-size:.95rem}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  .online-wrap{display:flex;flex-direction:column;gap:14px;margin-bottom:10px}
+  .join-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .join-row input{
+    font-family:inherit;font-size:1rem;color:var(--ink);text-align:center;
+    background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none;flex:1;min-width:130px;
+  }
+  .join-row input:focus{border-color:var(--gold)}
+  .join-row input.code{letter-spacing:3px;font-weight:900;text-transform:uppercase}
+  .conn-msg{margin-top:10px;font-weight:700;color:var(--muted);min-height:1.4em}
+  .conn-msg.err{color:#f09090}
+  .conn-msg.ok{color:#7fd8a8}
+
+  .code-box{
+    direction:ltr;display:inline-flex;align-items:center;gap:10px;
+    background:var(--card);border:1px dashed var(--gold);border-radius:12px;padding:12px 20px;margin:12px 0;
+  }
+  .code-box b{font-size:1.7rem;font-weight:900;color:var(--gold-soft);letter-spacing:5px}
+
+  .lst{width:100%;margin:14px 0 20px}
+  .lst .li{
+    display:flex;align-items:center;gap:10px;padding:9px 12px;
+    background:var(--card2);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;text-align:right;
+  }
+  .lst .li .who{margin-inline-start:auto;font-size:.8rem;color:var(--muted)}
+  .wait{color:var(--muted);font-weight:700;margin:8px 0 4px}
+
+  .mini-table{width:100%;border-collapse:collapse;margin-top:18px}
+  .mini-table th,.mini-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+  .mini-table th{color:var(--muted);font-weight:700;font-size:.85rem}
+  .mini-table td.score{font-weight:900;color:var(--gold-soft)}
+  .lead{color:var(--muted);margin:14px 0 20px}
+
+  .qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .qmeta{color:var(--muted);font-size:.9rem}
+  .turn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:1rem}
+  .turn .chip{width:14px;height:14px}
+  .timer{flex:0 0 110px;height:8px;background:var(--card);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold-soft),var(--gold));transition:width 1s linear}
+  .timer.low i{background:linear-gradient(90deg,#f09090,#d65a5a)}
+  .qtext{font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:800;line-height:1.7;margin:6px 0 22px;min-height:2.5em}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.opts{grid-template-columns:1fr}}
+  .opt{
+    font-family:inherit;text-align:right;color:var(--ink);cursor:pointer;
+    background:var(--card2);border:2px solid var(--line);border-radius:12px;
+    padding:14px 16px;font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:12px;transition:.12s;
+  }
+  .opt:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .opt .k{
+    flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+    background:var(--card);color:var(--gold-soft);font-weight:900;font-size:.85rem;
+  }
+  .opt.correct{background:rgba(76,175,125,.22);border-color:var(--ok);animation:pop .35s ease}
+  .opt.correct .k{background:var(--ok);color:#fff}
+  .opt.wrong{background:rgba(217,90,90,.22);border-color:var(--err);animation:shake .35s ease}
+  .opt.wrong .k{background:var(--err);color:#fff}
+  .opt.disabled{pointer-events:none;opacity:.7}
+  .opt.lock{pointer-events:none;opacity:.55}
+  .feedback{margin-top:16px;font-size:1.1rem;font-weight:800;min-height:1.6em}
+  .feedback.good{color:#7fd8a8}
+  .feedback.bad{color:#f09090}
+
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:26px 0}
+  .pcol{flex:0 1 150px;text-align:center}
+  .pcol .bar{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-top:none;border-radius:8px 8px 0 0;margin-top:8px;
+    display:grid;place-items:center;color:var(--gold-soft);font-weight:900;
+  }
+  .pcol .bar.g1{height:140px;background:linear-gradient(180deg,#e8c96a,#c9a95c)}
+  .pcol .bar.g2{height:100px;background:linear-gradient(180deg,#cfc9c2,#9a958e)}
+  .pcol .bar.g3{height:70px;background:linear-gradient(180deg,#c98a5c,#9a653c)}
+  .pcol .bar span{transform:translateY(-24px)}
+  .pcol.g1{order:1}.pcol.g2{order:0}.pcol.g3{order:2}
+  .crown{font-size:1.8rem}
+  .pname{font-weight:800;margin-top:6px}
+  .medal{font-size:1.6rem}
+  .rows{width:100%;border-collapse:collapse;margin:8px 0 20px}
+  .rows th,.rows td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right}
+  .rows td:last-child,.rows th:last-child{text-align:center}
+  .winner-txt{font-size:1.25rem;font-weight:800;margin-bottom:16px}
+  .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  footer.bot{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 0}
+  canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:99}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:14px}
+  .banner{
+    display:none;max-width:720px;width:100%;margin:10px auto 0;
+    background:rgba(217,90,90,.15);border:1px solid var(--err);color:#f0a0a0;
+    padding:12px 16px;border-radius:12px;font-weight:700;text-align:center;
+  }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🏆</div>
+      <span>تحدي المعرفة</span>
+    </div>
+    <div class="progress" id="progress"></div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <main>
+    <!-- ===== شاشة الإعداد ===== -->
+    <section class="screen active" id="s-setup">
+      <div class="card">
+        <div class="icon-big">🎮</div>
+        <h1 class="big">تحدي المعرفة</h1>
+        <p class="sub">٢٠ مرحلة × ٥ أسئلة = ١٠٠ سؤال<br>العب منفردًا، محليًا مع أصدقائك، أو أونلاين من أماكن مختلفة!</p>
+
+        <div class="mode">
+          <button id="modeLocal">
+            <span class="mi">📱</span>
+            <span class="mt">لعب محلي</span>
+            <span class="md">جميع اللاعبين على نفس الجهاز</span>
+          </button>
+          <button id="modeOnline">
+            <span class="mi">🌐</span>
+            <span class="mt">لعب أونلاين</span>
+            <span class="md">أصدقاء من منازلهم برمز غرفة</span>
+          </button>
+        </div>
+
+        <!-- اللعب المحلي -->
+        <div id="localPanel">
+          <div style="font-weight:700;color:var(--gold-soft)">عدد اللاعبين</div>
+          <div class="pcount" id="pcount"></div>
+          <div class="names" id="names"></div>
+          <button class="btn" id="startBtn" style="font-size:1.15rem;padding:15px 46px">ابدأ اللعب 🚀</button>
+        </div>
+
+        <!-- اللعب الأونلاين -->
+        <div id="onlinePanel" style="display:none">
+          <div class="online-wrap">
+            <button class="btn" id="hostBtn" style="font-size:1.1rem">إنشاء غرفة جديدة 🏠</button>
+            <div style="color:var(--muted)">أو</div>
+            <div class="join-row">
+              <input id="joinCode" class="code" placeholder="رمز الغرفة" maxlength="6" autocomplete="off">
+              <input id="joinName" placeholder="اسمك" maxlength="16" autocomplete="off">
+              <button class="btn sm" id="joinBtn">انضمام 🚪</button>
+            </div>
+          </div>
+          <div class="conn-msg" id="connMsg"></div>
+        </div>
+
+        <div class="hint" id="setupHint">أجب قبل انتهاء الوقت (٢٠ ثانية) للحصول على نقاط إضافية</div>
+      </div>
+    </section>
+
+    <!-- ===== شاشة اللوبي (أونلاين) ===== -->
+    <section class="screen" id="s-lobby">
+      <div class="card">
+        <div class="icon-big">🏠</div>
+        <h1 class="big" id="lobbyTitle">غرفة اللعب</h1>
+        <p class="sub" id="lobbySub">شارك الرمز مع أصدقائك ليدخلوا الغرفة من أجهزتهم.</p>
+        <div class="code-box" id="codeBox"><b id="codeVal">—</b></div>
+        <button class="btn sm ghost" id="copyBtn">📋 نسخ الرابط</button>
+        <div class="lst" id="lobbyList"></div>
+        <p class="wait" id="lobbyWait"></p>
+        <div class="actions">
+          <button class="btn" id="lobbyStart">ابدأ اللعب 🚀</button>
+          <button class="btn ghost" id="lobbyCancel">إلغاء</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== شاشة مقدمة المرحلة ===== -->
+    <section class="screen" id="s-intro">
+      <div class="card">
+        <div class="icon-big" id="introIcon">📘</div>
+        <div class="stag" id="introStage">المرحلة ١</div>
+        <div class="stitle" id="introTitle">أساسيات</div>
+        <div class="diff d1" id="introDiff">سهل</div>
+        <p class="lead" id="introInfo">٥ أسئلة عامة للمبتدئين.</p>
+        <button class="btn" id="introBtn">ابدأ المرحلة 🚀</button>
+        <p class="wait" id="introWait" style="display:none"></p>
+        <table class="mini-table">
+          <thead><tr><th>اللاعب</th><th>النقاط</th></tr></thead>
+          <tbody id="introTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== شاشة السؤال ===== -->
+    <section class="screen" id="s-question">
+      <div class="card">
+        <div class="qhead">
+          <span class="turn" id="turn"><span class="chip"></span><span id="turnName"></span></span>
+          <span class="qmeta" id="qmeta"></span>
+          <span class="timer" id="timer"><i id="timerFill"></i></span>
+        </div>
+        <div class="qtext" id="qtext"></div>
+        <div class="opts" id="opts"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ===== شاشة نهاية المرحلة ===== -->
+    <section class="screen" id="s-stageend">
+      <div class="card">
+        <div class="icon-big" id="stageEndIcon">🎉</div>
+        <h1 class="big" id="stageEndTitle">نهاية المرحلة</h1>
+        <table class="mini-table">
+          <thead><tr><th>اللاعب</th><th>النقاط</th></tr></thead>
+          <tbody id="stageEndTable"></tbody>
+        </table>
+        <button class="btn" id="stageEndBtn" style="margin-top:22px">المرحلة التالية ▶</button>
+        <p class="wait" id="stageEndWait" style="display:none"></p>
+      </div>
+    </section>
+
+    <!-- ===== شاشة النتيجة النهائية ===== -->
+    <section class="screen" id="s-final">
+      <div class="card">
+        <div class="icon-big" id="finalIcon">🏆</div>
+        <h1 class="big" id="finalTitle">انتهى التحدي!</h1>
+        <div class="winner-txt" id="finalWinner"></div>
+        <div class="podium" id="podium"></div>
+        <table class="rows">
+          <thead><tr><th>#</th><th>اللاعب</th><th>النقاط</th></tr></thead>
+          <tbody id="finalTable"></tbody>
+        </table>
+        <div class="actions">
+          <button class="btn" id="restartBtn">العب من جديد 🔄</button>
+          <button class="btn ghost" onclick="toggleMute()" id="muteBtn">🔊 الصوت</button>
+        </div>
+        <p class="wait" id="finalWait" style="display:none"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bot">تحدي المعرفة — لعبة مسابقات من ٢٠ مرحلة لـ ١-٦ لاعبين (محليًا أو أونلاين)</footer>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+"use strict";
+/* ====================== البيانات ====================== */
+const DIFF = {1:"سهل",2:"متوسط",3:"صعب",4:"خبير"};
+const STAGES = [
+ {t:"أساسيات", i:"🌍", d:1, info:"أسئلة عامة سهلة لكل المبتدئين.", q:[
+  {q:"ما عاصمة العراق؟",o:["بغداد","القاهرة","أنقرة","الرياض"],a:0},
+  {q:"كم عدد ألوان قوس قزح؟",o:["5","6","7","8"],a:2},
+  {q:"ما أكبر كوكب في المجموعة الشمسية؟",o:["الأرض","المشتري","زحل","المريخ"],a:1},
+  {q:"أي حيوان يُلقَّب بسفينة الصحراء؟",o:["الحصان","الجمل","الفيل","الماعز"],a:1},
+  {q:"كم عدد أيام السنة الكبيسة؟",o:["365","366","364","367"],a:1}]},
+ {t:"علوم الحياة", i:"🔬", d:1, info:"أسئلة عن جسم الإنسان وعالم الأحياء.", q:[
+  {q:"ما الغاز الذي يستنشقه الإنسان للبقاء على قيد الحياة؟",o:["الأكسجين","النيتروجين","ثاني أكسيد الكربون","الهيدروجين"],a:0},
+  {q:"ما أسرع حيوان بري في العالم؟",o:["الأسد","الفهد","الحصان","الظبي"],a:1},
+  {q:"ماذا يُسمى العلم الذي يدرس النجوم والكواكب؟",o:["الجيولوجيا","الفلك","الفيزياء","الكيمياء"],a:1},
+  {q:"ما العضو المسؤول عن ضخ الدم في الجسم؟",o:["الرئتان","الكبد","القلب","الدماغ"],a:2},
+  {q:"كم عدد الكواكب في المجموعة الشمسية؟",o:["7","8","9","10"],a:1}]},
+ {t:"حساب سريع", i:"🔢", d:1, info:"عمليات حسابية وتفكير سريع.", q:[
+  {q:"ما حاصل ضرب 6 × 7؟",o:["40","42","44","48"],a:1},
+  {q:"ما ناتج 100 ÷ 4؟",o:["20","24","25","40"],a:2},
+  {q:"عمر أحمد 12 سنة وأخوه ضعف عمره. كم عمر أخيه؟",o:["14","22","24","26"],a:2},
+  {q:"ما العدد الأولي من بين هذه الأعداد؟",o:["12","15","21","13"],a:3},
+  {q:"كم درجة قياس الزاوية القائمة؟",o:["45","60","90","180"],a:2}]},
+ {t:"جغرافيا", i:"🗺️", d:1, info:"أنهار ومدن وقارات حول العالم.", q:[
+  {q:"ما أطول نهر في العالم؟",o:["الأمازون","النيل","دجلة","الفرات"],a:1},
+  {q:"ما أكبر قارة في العالم؟",o:["أوروبا","أفريقيا","آسيا","أمريكا"],a:2},
+  {q:"ما عاصمة مصر؟",o:["الإسكندرية","القاهرة","الجيزة","الأقصر"],a:1},
+  {q:"ما أكبر دولة عربية من حيث المساحة؟",o:["السعودية","الجزائر","مصر","السودان"],a:1},
+  {q:"ما أكبر محيط في العالم؟",o:["الأطلسي","الهندي","الهادئ","المتجمد"],a:2}]},
+ {t:"لغتنا العربية", i:"📖", d:1, info:"مفردات وجموع وقواعد بسيطة.", q:[
+  {q:"ما مفرد كلمة «كتب»؟",o:["كاتب","كتاب","مكتبة","كُتّاب"],a:1},
+  {q:"كم عدد الحروف الهجائية العربية؟",o:["26","27","28","30"],a:2},
+  {q:"ما ضد كلمة «ناجح»؟",o:["مجتهد","فاشل","متفوق","نشيط"],a:1},
+  {q:"كلمة «مدرسة» اسم أم فعل؟",o:["فعل","اسم","حرف","ضمير"],a:1},
+  {q:"ما جمع كلمة «مفتاح»؟",o:["مفاتيح","مفاتح","مفتاحون","مفاتيحون"],a:0}]},
+ {t:"محطات تاريخية", i:"🏛️", d:2, info:"فتوحات وأحداث غيّرت التاريخ.", q:[
+  {q:"من فتح القسطنطينية عام 1453م؟",o:["صلاح الدين","محمد الفاتح","هارون الرشيد","خالد بن الوليد"],a:1},
+  {q:"في أي مدينة بُني برج إيفل؟",o:["لندن","برلين","باريس","روما"],a:2},
+  {q:"من قاد المسلمين في معركة حطين؟",o:["سيف الدين قطز","صلاح الدين","طارق بن زياد","قتيبة بن مسلم"],a:1},
+  {q:"في أي مدينة تأسست الدولة الإسلامية الأولى بعد الهجرة؟",o:["مكة","المدينة المنورة","الطائف","القدس"],a:1},
+  {q:"من القائد الذي فتح الأندلس؟",o:["طارق بن زياد","عقبة بن نافع","محمد بن القاسم","عمرو بن العاص"],a:0}]},
+ {t:"جسم الإنسان", i:"🫀", d:2, info:"أعضاء وخلايا وأسرار أجسامنا.", q:[
+  {q:"ما العضو الذي يقوم بتصفية الدم في الجسم؟",o:["الكبد","الكلية","الطحال","البنكرياس"],a:1},
+  {q:"ما أكبر عضو في جسم الإنسان؟",o:["الدماغ","الكبد","الجلد","القلب"],a:2},
+  {q:"كم عدد العظام في جسم الإنسان البالغ؟",o:["186","196","206","216"],a:2},
+  {q:"ما الغاز الذي تطرحه الرئتان؟",o:["الأكسجين","ثاني أكسيد الكربون","النيتروجين","الهيدروجين"],a:1},
+  {q:"أي من هذه الحيوانات يُصنَّف ضمن الثدييات؟",o:["التمساح","الدلفين","الضفدع","النسر"],a:1}]},
+ {t:"الفضاء", i:"🚀", d:2, info:"كواكب ونجوم ومجرات بعيدة.", q:[
+  {q:"ما أقرب نجم إلى الأرض؟",o:["سيريوس","الشمس","القمر","نجم الشمال"],a:1},
+  {q:"ما اسم مجرتنا؟",o:["درب التبانة","أندروميدا","ميسييه 87","سحابة ماجلان"],a:0},
+  {q:"من أول إنسان وطأ سطح القمر؟",o:["يوري جاجارين","نيل أرمسترونغ","باز ألدرين","جون غلين"],a:1},
+  {q:"أي كوكب يُلقَّب بالكوكب الأحمر؟",o:["المريخ","الزهرة","عطارد","نبتون"],a:0},
+  {q:"ما القوة التي تجعل الأجسام تسقط نحو الأرض؟",o:["المغناطيسية","الجاذبية","الاحتكاك","الطفو"],a:1}]},
+ {t:"رياضيات متقدمة", i:"📐", d:2, info:"جذور ومعادلات وأشكال هندسية.", q:[
+  {q:"ما الجذر التربيعي للعدد 144؟",o:["10","12","14","16"],a:1},
+  {q:"ما قياس الزاوية المنفرجة؟",o:["أكبر من 90 وأصغر من 180","أقل من 90","تساوي 180","تساوي 360"],a:0},
+  {q:"إذا كان س + 5 = 12، فما قيمة س؟",o:["5","6","7","8"],a:2},
+  {q:"ما مساحة مربع طول ضلعه 6 سم؟",o:["24 سم²","30 سم²","36 سم²","42 سم²"],a:2},
+  {q:"ما ناتج 2 مرفوعة إلى القوة 5؟",o:["16","25","32","64"],a:2}]},
+ {t:"ثقافة عامة", i:"🎓", d:2, info:"أدب وعملات وتراث معرفي.", q:[
+  {q:"من مؤلف كتاب «المنقذ من الضلال»؟",o:["ابن رشد","الإمام الغزالي","الفارابي","ابن خلدون"],a:1},
+  {q:"ما العملة الرسمية لليابان؟",o:["الوون","اليوان","الين","البات"],a:2},
+  {q:"في أي قارة تقع البرازيل؟",o:["أفريقيا","أوروبا","أمريكا الجنوبية","آسيا"],a:2},
+  {q:"ما السورة التي تعدل ثلث القرآن؟",o:["الفاتحة","الإخلاص","الكوثر","الناس"],a:1},
+  {q:"ما أطول سور القرآن الكريم؟",o:["البقرة","آل عمران","النساء","الأعراف"],a:0}]},
+ {t:"رياضة", i:"⚽", d:2, info:"كرة قدم وأولمبياد وأبطال.", q:[
+  {q:"كم عدد لاعبي الفريق في كرة القدم؟",o:["9","10","11","12"],a:2},
+  {q:"من فاز بكأس العالم 2022؟",o:["فرنسا","الأرجنتين","البرازيل","ألمانيا"],a:1},
+  {q:"كم تبلغ مدة مباراة كرة القدم الرسمية؟",o:["70 دقيقة","80 دقيقة","90 دقيقة","100 دقيقة"],a:2},
+  {q:"ما الرياضة التي تلعب بمضرب وكرة صغيرة وطاولة؟",o:["الاسكواش","كرة الريشة","تنس الطاولة","الجولف"],a:2},
+  {q:"في أي مدينة أُقيمت أولمبياد 2024؟",o:["لوس أنجلوس","باريس","طوكيو","لندن"],a:1}]},
+ {t:"تاريخ إسلامي", i:"🕌", d:3, info:"خلافة وفتوحات وصحابة كرام.", q:[
+  {q:"في أي عام هجري كان فتح مكة؟",o:["6هـ","8هـ","10هـ","12هـ"],a:1},
+  {q:"من الصحابي الملقب بسيف الله المسلول؟",o:["خالد بن الوليد","علي بن أبي طالب","أبو عبيدة بن الجراح","سعد بن أبي وقاص"],a:0},
+  {q:"كم عدد الخلفاء الراشدين؟",o:["3","4","5","6"],a:1},
+  {q:"ما أول مسجد بُني في الإسلام؟",o:["المسجد النبوي","المسجد الحرام","مسجد قباء","المسجد الأقصى"],a:2},
+  {q:"من أول من أسلم من الرجال؟",o:["عمر بن الخطاب","أبو بكر الصديق","عثمان بن عفان","علي بن أبي طالب"],a:1}]},
+ {t:"علوم وخيمياء", i:"🧪", d:3, info:"عناصر وسرعة الضوء وجبال شامخة.", q:[
+  {q:"ما الرمز الكيميائي لعنصر الذهب؟",o:["Ag","Au","Fe","Pt"],a:1},
+  {q:"ما العنصر الأكثر وفرة في الكون؟",o:["الأكسجين","الكربون","الهيدروجين","الهيليوم"],a:2},
+  {q:"ما درجة غليان الماء بالمئوي؟",o:["90°","95°","100°","110°"],a:2},
+  {q:"ما أطول سلسلة جبال في العالم؟",o:["الهيمالايا","الأنديز","الألب","روكي"],a:1},
+  {q:"ما سرعة الضوء تقريبًا؟",o:["150,000 كم/ث","300,000 كم/ث","500,000 كم/ث","1,000,000 كم/ث"],a:1}]},
+ {t:"جغرافيا معاصرة", i:"🌏", d:3, info:"دول ومدن وعواصم عالمية.", q:[
+  {q:"ما أصغر دولة في العالم؟",o:["مالطا","الفاتيكان","سان مارينو","موناكو"],a:1},
+  {q:"ما أكبر صحراء حارة في العالم؟",o:["صحراء أستراليا","الصحراء الكبرى","صحراء جوبي","صحراء الربع الخالي"],a:1},
+  {q:"كم عدد الدول العربية الأعضاء في الجامعة العربية؟",o:["20","21","22","23"],a:2},
+  {q:"ما النهر الذي يمر بمدينة بغداد؟",o:["الفرات","دجلة","النيل","الأردن"],a:1},
+  {q:"ما المدينة الملقبة بمدينة الضباب؟",o:["نيويورك","لندن","موسكو","باريس"],a:1}]},
+ {t:"نحو وصرف", i:"✍️", d:3, info:"إعراب وأوزان وأعلام لغوية.", q:[
+  {q:"ما إعراب كلمة «كتابًا» في: قرأتُ كتابًا؟",o:["فاعل","مفعول به","مبتدأ","خبر"],a:1},
+  {q:"ما جمع كلمة «أمة»؟",o:["أمم","أُمّهات","أمّات","آمة"],a:0},
+  {q:"كلمة «مصباح» على وزن؟",o:["مِفعال","مِفعيل","مَفعول","فِعال"],a:0},
+  {q:"من قائل «الخيلُ والليلُ والبيداءُ تعرفني»؟",o:["المتنبي","البحتري","أبو تمام","العباسي"],a:0},
+  {q:"كلمة «اجتهدَ» فعل ماذا؟",o:["ماضٍ","مضارع","أمر","اسم"],a:0}]},
+ {t:"علماء ومخترعون", i:"💡", d:3, info:"عقول غيّرت مجرى الحضارة.", q:[
+  {q:"من وضع نظرية النسبية؟",o:["نيوتن","أينشتاين","جاليليو","كبلر"],a:1},
+  {q:"من العالم المسلم الملقب بأبي الكيمياء؟",o:["جابر بن حيان","ابن النفيس","الرازي","الخوارزمي"],a:0},
+  {q:"من مخترع المصباح الكهربائي عمليًا؟",o:["غراهام بيل","توماس إديسون","نيوتن","ماركوني"],a:1},
+  {q:"من مؤلف كتاب «القانون في الطب»؟",o:["ابن سينا","ابن رشد","الرازي","الزهراوي"],a:0},
+  {q:"من أول رئيس للولايات المتحدة الأمريكية؟",o:["أبراهام لينكولن","جورج واشنطن","جيفرسون","روزفلت"],a:1}]},
+ {t:"قرآن ودين", i:"📿", d:3, info:"سور وآيات وأركان الإسلام.", q:[
+  {q:"كم عدد آيات سورة الفاتحة؟",o:["5","6","7","8"],a:2},
+  {q:"كم عدد أركان الإسلام؟",o:["4","5","6","7"],a:1},
+  {q:"ما السورة التي لا تبدأ بالبسملة؟",o:["الأنفال","التوبة","يونس","هود"],a:1},
+  {q:"ما أول ما خلقه الله كما ورد في الحديث؟",o:["السماء","القلم","الأرض","النور"],a:1},
+  {q:"ما المكان الذي يقف فيه الحجاج يوم عرفة؟",o:["منى","مزدلفة","عرفة","المروة"],a:2}]},
+ {t:"منطق وحساب", i:"🧠", d:3, info:"ألغاز أرقام وتفكير منطقي.", q:[
+  {q:"ما قيمة π (باي) تقريبًا؟",o:["2.14","3.14","4.14","5.14"],a:1},
+  {q:"إذا كان 3س = 27، فما قيمة س؟",o:["3","7","9","12"],a:2},
+  {q:"ما العدد التالي في المتتالية: 2، 4، 8، 16، ...؟",o:["24","30","32","34"],a:2},
+  {q:"كم عدد أوجه المكعب؟",o:["4","6","8","12"],a:1},
+  {q:"ما ناتج 15% من 200؟",o:["15","25","30","40"],a:2}]},
+ {t:"معلومات خبيرة", i:"💎", d:4, info:"أسئلة يصعب على الجميع! ثبّت معلوماتك.", q:[
+  {q:"ما الدولة الأكثر سكانًا في العالم؟",o:["الصين","الهند","الولايات المتحدة","إندونيسيا"],a:1},
+  {q:"ما العملة الرسمية للمملكة العربية السعودية؟",o:["الدرهم","الدينار","الريال","الجنيه"],a:2},
+  {q:"ما ناتج 9 × 8 − 12 ÷ 4؟",o:["69","66","72","60"],a:0},
+  {q:"ما عاصمة كندا؟",o:["تورونتو","فانكوفر","أوتاوا","مونتريال"],a:2},
+  {q:"ما الطائر الذي لا يطير؟",o:["العقاب","الصقر","النعامة","اللقلق"],a:2}]},
+ {t:"التحدي النهائي", i:"👑", d:4, info:"اختبار الأبطال — المرحلة الأخيرة!", q:[
+  {q:"في أي عام تأسست منظمة الأمم المتحدة؟",o:["1918","1939","1945","1955"],a:2},
+  {q:"ما أطول حيوان في العالم؟",o:["الفيل","الزرافة","الحوت الأزرق","الدب"],a:1},
+  {q:"ما أطول مبنى في العالم؟",o:["برج خليفة","برج إيفل","برج شنغهاي","أبراج الكويت"],a:0},
+  {q:"كم عدد عيون النحلة؟",o:["2","3","5","6"],a:2},
+  {q:"ما السورة الملقبة بعروس القرآن؟",o:["يس","الرحمن","الملك","الواقعة"],a:2}]}
+];
+
+/* ====================== الحالة ====================== */
+const PLAYER_COLORS = ["#e63946","#4d9de0","#35b08c","#e0b341","#9b5de5","#f77f00"];
+let players = [];
+let nPlayers = 1;
+let stageIdx = 0, qIdx = 0, turn = 0;
+let timeLeft = 20, timerId = null, locked = false, muted = false;
+let fbText = "", fbCls = "", endsAt = 0;
+let gTurnId = null, gPhase = "active", gPicked = null;
+let picked = null;
+
+/* ===== وضع اللعب: local | host | guest ===== */
+let role = "local";
+let peer = null;
+let conn = null;            // للضيف
+let conns = {};             // للمضيف: id -> DataConnection
+let myId = null;            // معرف اللاعب على هذا الجهاز
+let roomCode = "";
+
+const $ = id => document.getElementById(id);
+const show = id => {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0});
+};
+const banner = (txt, err) => {
+  const b = $("banner");
+  if(!txt){ b.style.display = "none"; return; }
+  b.textContent = txt;
+  b.style.display = "block";
+};
+
+/* ====================== الصوت ====================== */
+let actx = null;
+function audio(){
+  if(muted) return;
+  if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if(actx.state === "suspended") actx.resume();
+  return actx;
+}
+function beep(freq, dur, type="sine", gain=.18, when=0){
+  const ctx = audio(); if(!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  const t = ctx.currentTime + when;
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + dur + .05);
+}
+const sfx = {
+  click: ()=>beep(520,.08,"square",.12),
+  correct: ()=>{beep(660,.12);beep(880,.16,"sine",.18,.1)},
+  wrong: ()=>{beep(200,.25,"sawtooth",.14)},
+  stage: ()=>{beep(523,.1);beep(659,.1,"sine",.15,.09);beep(784,.18,"sine",.15,.18)},
+  win: ()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.16,"sine",.18,i*.12))},
+  join: ()=>{beep(392,.1);beep(523,.14,"sine",.15,.08)}
+};
+function toggleMute(){
+  muted = !muted;
+  $("muteBtn").textContent = muted ? "🔇 الصوت" : "🔊 الصوت";
+}
+
+/* ====================== الإعداد المحلي ====================== */
+function buildSetup(){
+  $("pcount").innerHTML = "";
+  for(let i=1;i<=6;i++){
+    const b = document.createElement("button");
+    b.textContent = i;
+    b.style.color = PLAYER_COLORS[i-1];
+    b.onclick = ()=>{ setPlayers(i); sfx.click(); };
+    if(i===nPlayers) b.classList.add("on");
+    $("pcount").appendChild(b);
+  }
+  renderNames();
+}
+function setPlayers(n){
+  nPlayers = n;
+  document.querySelectorAll("#pcount button").forEach((b,i)=>
+    b.classList.toggle("on", i+1===n));
+  renderNames();
+}
+function renderNames(){
+  $("names").innerHTML = "";
+  for(let i=0;i<nPlayers;i++){
+    const d = document.createElement("div");
+    d.className = "nfield";
+    d.innerHTML =
+      `<label><span class="chip" style="background:${PLAYER_COLORS[i]}"></span>اللاعب ${i+1}</label>
+       <input id="nm-${i}" maxlength="16" placeholder="اسم اللاعب ${i+1}">`;
+    $("names").appendChild(d);
+  }
+}
+function startLocalGame(){
+  players = [];
+  for(let i=0;i<nPlayers;i++){
+    const inp = $(`nm-${i}`);
+    const name = (inp && inp.value.trim()) || `اللاعب ${i+1}`;
+    players.push({id:"local-"+i, name, color:PLAYER_COLORS[i], score:0});
+  }
+  stageIdx = 0; qIdx = 0; turn = 0;
+  buildProgress();
+  showIntro();
+}
+
+/* ====================== الشريط المتقدم ====================== */
+function buildProgress(){
+  const p = $("progress"); p.innerHTML = "";
+  for(let i=0;i<20;i++){
+    const d = document.createElement("div");
+    d.className = "dot" + (i<stageIdx?" done": i===stageIdx?" now":"");
+    p.appendChild(d);
+  }
+}
+
+/* ====================== المرحلة (على المضيف/محلي) ====================== */
+function showIntro(){
+  const st = STAGES[stageIdx];
+  $("introIcon").textContent = st.i;
+  $("introStage").textContent = `المرحلة ${stageIdx+1} من ٢٠`;
+  $("introTitle").textContent = st.t;
+  $("introInfo").textContent = st.info;
+  const df = $("introDiff");
+  df.textContent = DIFF[st.d];
+  df.className = "diff d"+st.d;
+  const tb = $("introTable"); tb.innerHTML = "";
+  players.forEach(p=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><span class="chip" style="background:${p.color}"></span> ${p.name}</td>
+                    <td class="score">${p.score}</td>`;
+    tb.appendChild(tr);
+  });
+  $("introBtn").style.display = role === "guest" ? "none" : "";
+  $("introWait").style.display = role === "guest" ? "block" : "none";
+  $("introWait").textContent = "بانتظار بدء المضيف للمرحلة... ⏳";
+  buildProgress();
+  sfx.stage();
+  show("s-intro");
+  if(role === "host") broadcast();
+}
+$("introBtn").onclick = ()=>{ sfx.click(); qIdx = 0; nextQuestion(); };
+
+/* ====================== السؤال ====================== */
+function nextQuestion(){
+  const st = STAGES[stageIdx];
+  if(qIdx >= st.q.length){
+    showStageEnd();
+    return;
+  }
+  const q = st.q[qIdx];
+  locked = false;
+  timeLeft = 20;
+  endsAt = Date.now() + 20000;
+  fbText = ""; fbCls = "";
+  picked = null;
+
+  const tp = players[turn];
+  const turnEl = $("turn");
+  turnEl.querySelector(".chip").style.background = tp.color;
+  $("turnName").textContent = `دور: ${tp.name}`;
+  $("qmeta").textContent = `سؤال ${qIdx+1} من ${st.q.length} • المرحلة ${stageIdx+1}`;
+  $("qtext").textContent = q.q;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+
+  const opts = $("opts"); opts.innerHTML = "";
+  const letters = ["أ","ب","ج","د"];
+  const isTurnMine = role === "local" || players[turn].id === myId;
+  q.o.forEach((opt,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt" + (isTurnMine ? "" : " lock");
+    b.innerHTML = `<span class="k">${letters[i]}</span><span>${opt}</span>`;
+    b.onclick = ()=>answer(i);
+    opts.appendChild(b);
+  });
+
+  const fill = $("timerFill"), timer = $("timer");
+  fill.style.transition = "none";
+  fill.style.width = "100%";
+  timer.classList.remove("low");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    fill.style.transition = "width 20s linear";
+    fill.style.width = "0%";
+  }));
+
+  clearInterval(timerId);
+  timerId = setInterval(()=>{
+    timeLeft--;
+    if(timeLeft <= 5) timer.classList.add("low");
+      if(timeLeft <= 0){
+        clearInterval(timerId);
+        if(!locked) answer(-1, true);
+      }
+  },1000);
+
+  show("s-question");
+  if(role === "host") broadcast();
+}
+function answer(i, force){
+  if(locked) return;
+  if(!force && role === "host" && players[turn].id !== myId) return;
+  locked = true;
+  picked = i;
+  clearInterval(timerId);
+  const q = STAGES[stageIdx].q[qIdx];
+  const btnEls = document.querySelectorAll(".opt");
+  const fb = $("feedback");
+
+  btnEls.forEach((b,bi)=>{
+    b.classList.add("disabled");
+    if(bi === q.a) b.classList.add("correct");
+    if(bi === i && i !== q.a) b.classList.add("wrong");
+  });
+
+  let gained = 0;
+  if(i === q.a){
+    const bonus = Math.max(0, Math.ceil(timeLeft/2));
+    gained = 10 + bonus;
+    players[turn].score += gained;
+    fb.textContent = `إجابة صحيحة! +${gained} نقطة${bonus>0?` (منها ${bonus} سرعة)`:" 🐢"}`;
+    fb.className = "feedback good";
+    fbText = fb.textContent; fbCls = "good";
+    sfx.correct();
+  } else if(i === -1){
+    fb.textContent = `انتهى الوقت! الإجابة الصحيحة: ${q.o[q.a]}`;
+    fb.className = "feedback bad";
+    fbText = fb.textContent; fbCls = "bad";
+    sfx.wrong();
+  } else {
+    fb.textContent = `إجابة خاطئة! الصحيحة: ${q.o[q.a]}`;
+    fb.className = "feedback bad";
+    fbText = fb.textContent; fbCls = "bad";
+    sfx.wrong();
+  }
+
+  if(role === "host") broadcast();
+
+  setTimeout(()=>{
+    turn = (turn + 1) % players.length;
+    qIdx++;
+    nextQuestion();
+  }, i === -1 ? 2200 : 1700);
+}
+
+/* ====================== نهاية المرحلة ====================== */
+function showStageEnd(){
+  buildProgress();
+  $("stageEndIcon").textContent = stageIdx === STAGES.length-1 ? "🏆" : "🎉";
+  $("stageEndTitle").textContent = stageIdx === STAGES.length-1 ? "التحدي انتهى!" : "نهاية المرحلة";
+  const tb = $("stageEndTable"); tb.innerHTML = "";
+  [...players].sort((a,b)=>b.score-a.score).forEach(p=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><span class="chip" style="background:${p.color}"></span> ${p.name}</td>
+                    <td class="score">${p.score}</td>`;
+    tb.appendChild(tr);
+  });
+  $("stageEndBtn").textContent = stageIdx === STAGES.length-1 ? "النتيجة النهائية 🏆" : "المرحلة التالية ▶";
+  $("stageEndBtn").style.display = role === "guest" ? "none" : "";
+  $("stageEndWait").style.display = role === "guest" ? "block" : "none";
+  $("stageEndWait").textContent = stageIdx === STAGES.length-1 ? "بانتظار المضيف للنتيجة النهائية..." : "بانتظار المضيف للمرحلة التالية... ⏳";
+  sfx.stage();
+  show("s-stageend");
+  if(role === "host") broadcast();
+}
+$("stageEndBtn").onclick = ()=>{
+  sfx.click();
+  if(stageIdx === STAGES.length-1){ showFinal(); return; }
+  stageIdx++;
+  qIdx = 0;
+  showIntro();
+};
+
+/* ====================== النتيجة النهائية ====================== */
+function showFinal(){
+  const sorted = [...players].sort((a,b)=>b.score-a.score);
+  const top = sorted[0].score;
+  const winners = players.filter(p=>p.score === top);
+  const solo = players.length === 1;
+  $("finalIcon").textContent = "🏆";
+  $("finalTitle").textContent = "انتهى التحدي!";
+  $("finalWinner").innerHTML = solo
+    ? `نقاطك النهائية: <span style="color:var(--gold-soft)">${top}</span> من أصل ${STAGES.length*100} نقطة ممكنة`
+    : (winners.length > 1
+        ? `تعادل! 🥳 الفائزون: ${winners.map(w=>`<span style="color:${w.color}">${w.name}</span>`).join(" و ")}`
+        : `🏆 الفائز: <span style="color:${sorted[0].color}">${sorted[0].name}</span> برصيد ${top} نقطة!`);
+
+  const pd = $("podium"); pd.innerHTML = "";
+  if(players.length >= 3){
+    const medals = ["🥇","🥈","🥉"];
+    const order = [sorted[1], sorted[0], sorted[2]];
+    order.forEach((p,i)=>{
+      if(!p) return;
+      const col = document.createElement("div");
+      col.className = "pcol " + (i===1?"g1":i===0?"g2":"g3");
+      col.innerHTML = `<div class="medal">${medals[i==1?0:i==0?1:2]}</div>
+        <div class="pname" style="color:${p.color}">${p.name}</div>
+        <div class="bar ${i===1?"g1":i===0?"g2":"g3"}"><span>${p.score}</span></div>`;
+      pd.appendChild(col);
+    });
+  }
+
+  const ft = $("finalTable"); ft.innerHTML = "";
+  sorted.forEach((p,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i+1}</td>
+      <td><span class="chip" style="background:${p.color}"></span> ${p.name}</td>
+      <td><b style="color:var(--gold-soft)">${p.score}</b></td>`;
+    ft.appendChild(tr);
+  });
+
+  $("restartBtn").style.display = role === "guest" ? "none" : "";
+  $("finalWait").style.display = role === "guest" ? "block" : "none";
+  $("finalWait").textContent = "بانتظار المضيف للعب جولة جديدة...";
+
+  buildProgress();
+  document.querySelectorAll("#progress .dot").forEach(d=>d.classList.add("done"));
+  sfx.win();
+  confetti();
+  show("s-final");
+  if(role === "host") broadcast();
+}
+$("restartBtn").onclick = ()=>{
+  sfx.click();
+  if(role === "host"){ resetOnline(); }
+  else { buildSetup(); show("s-setup"); }
+};
+
+/* ====================== الأونلاين: المضيف ====================== */
+const PEER_PREFIX = "maquiz-room-";
+function genCode(){
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let c = "";
+  for(let i=0;i<5;i++) c += chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+$("hostBtn").onclick = ()=>{
+  sfx.click();
+  banner("");
+  if(typeof Peer === "undefined"){
+    banner("تعذر تحميل مكتبة الاتصال الأونلاين. تأكد من اتصالك بالإنترنت.", true);
+    return;
+  }
+  roomCode = genCode();
+  const myName = "المضيف";
+  myId = PEER_PREFIX + roomCode;
+  peer = new Peer(myId, {debug:0});
+  peer.on("open", ()=>{ $("connMsg").textContent = ""; openLobby(); });
+  peer.on("error", err=>{
+    if(err.type === "unavailable-id"){
+      roomCode = genCode(); myId = PEER_PREFIX + roomCode;
+      peer.destroy();
+      peer = new Peer(myId, {debug:0});
+      peer.on("open", ()=>{ openLobby(); });
+    } else {
+      banner("فشل إنشاء الغرفة: " + err.type, true);
+    }
+  });
+  peer.on("connection", c=>{ handleConn(c); });
+  $("connMsg").textContent = "جارٍ تجهيز الغرفة...";
+};
+function openLobby(){
+  role = "host";
+  players = [{id:myId, name:"المضيف", color:PLAYER_COLORS[0], score:0}];
+  stageIdx = 0; qIdx = 0; turn = 0;
+  $("codeVal").textContent = roomCode;
+  $("lobbyStart").style.display = "";
+  $("lobbyWait").textContent = "انتظر حتى ينضم أصدقاؤك ثم ابدأ";
+  lobbyRender();
+  show("s-lobby");
+  sfx.stage();
+}
+function handleConn(c){
+  conns[c.peer] = c;
+  c.on("data", d=>{
+    if(!d || !d.type) return;
+    if(d.type === "join"){
+      if(players.some(p=>p.id === c.peer)) return;
+      if(players.length >= 6){
+        c.send({type:"full"});
+        return;
+      }
+      const color = PLAYER_COLORS[players.length] || "#888";
+      players.push({id:c.peer, name:(d.name||"لاعب").slice(0,16), color, score:0});
+      sfx.join();
+      lobbyRender();
+      c.send({type:"welcome", yourId:c.peer});
+      broadcastLobby();
+      if(role === "host" && $("s-lobby").classList.contains("active") === false){
+        broadcast();
+      }
+    } else if(d.type === "answer"){
+      const tp = players[turn];
+      if(tp && tp.id === c.peer && !locked){
+        answer(d.i, true);
+      }
+    }
+  });
+  c.on("close", ()=>{
+    const before = players.length;
+    players = players.filter(p=>p.id !== c.peer);
+    delete conns[c.peer];
+    if(players.length !== before){
+      turn = turn % players.length;
+      if(players.length === 0){ teardownOnline(); return; }
+      lobbyRender();
+      broadcastLobby();
+      if(role === "host" && !$("s-lobby").classList.contains("active")) broadcast();
+    }
+  });
+}
+function broadcastLobby(){
+  sendAll({type:"lobby", players: players.map(p=>({id:p.id,name:p.name,color:p.color,score:p.score})), started: !$("s-lobby").classList.contains("active")});
+}
+function sendAll(msg){
+  Object.values(conns).forEach(c=>{ if(c.open) c.send(msg); });
+}
+function snapshot(){
+  const cur = document.querySelector(".screen.active").id;
+  const snap = {
+    screen: cur.replace("s-",""),
+    players: players.map(p=>({id:p.id,name:p.name,color:p.color,score:p.score})),
+    stage: stageIdx < STAGES.length ? {n:stageIdx+1,t:STAGES[stageIdx].t,i:STAGES[stageIdx].i,d:STAGES[stageIdx].d,info:STAGES[stageIdx].info} : null,
+    question:null, turnId:null, turnName:null, turnColor:null,
+    phase:"active", feedback:{text:"",cls:""}, endsAt:0
+  };
+  if(cur === "s-question"){
+    const q = STAGES[stageIdx].q[qIdx];
+    const tp = players[turn];
+    snap.question = {q:q.q, opts:q.o, a:q.a, idx:qIdx+1, total:STAGES[stageIdx].q.length};
+    if(tp){ snap.turnId = tp.id; snap.turnName = tp.name; snap.turnColor = tp.color; }
+    snap.phase = locked ? "revealed" : "active";
+    snap.feedback = {text:fbText, cls:fbCls};
+    snap.endsAt = endsAt;
+    snap.picked = picked;
+  }
+  return snap;
+}
+function broadcast(){
+  if(role !== "host") return;
+  sendAll({type:"snapshot", data:snapshot()});
+}
+$("lobbyStart").onclick = ()=>{
+  sfx.click();
+  if(players.length < 1) return;
+  stageIdx = 0; qIdx = 0; turn = 0;
+  players.forEach(p=>p.score=0);
+  showIntro();
+};
+$("lobbyCancel").onclick = ()=>{
+  sfx.click();
+  teardownOnline();
+  buildSetup();
+  show("s-setup");
+};
+$("copyBtn").onclick = ()=>{
+  sfx.click();
+  const link = location.href.split("?")[0] + "?room=" + roomCode;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(link).then(()=>{
+      const t = $("copyBtn").textContent;
+      $("copyBtn").textContent = "✅ تم النسخ";
+      setTimeout(()=>$("copyBtn").textContent = t, 1500);
+    });
+  }
+};
+function teardownOnline(){
+  try{
+    if(peer) peer.destroy();
+  }catch(e){}
+  peer = null; conn = null; conns = {}; myId = null; roomCode = "";
+  role = "local";
+  banner("");
+}
+function resetOnline(){
+  stageIdx = 0; qIdx = 0; turn = 0;
+  players.forEach(p=>p.score=0);
+  lobbyRender();
+  show("s-lobby");
+  sendAll({type:"reset"});
+  broadcastLobby();
+  sfx.stage();
+}
+
+/* ====================== الأونلاين: الضيف ====================== */
+function lobbyRender(){
+  const lst = $("lobbyList"); lst.innerHTML = "";
+  players.forEach(p=>{
+    const li = document.createElement("div");
+    li.className = "li";
+    li.innerHTML = `<span class="chip" style="background:${p.color}"></span> <span>${p.name}</span>
+      ${p.id === myId ? `<span class="who">(أنت)</span>` : ""}`;
+    lst.appendChild(li);
+  });
+  $("lobbyStart").style.display = (role === "host") ? "" : "none";
+  $("lobbyWait").textContent = role === "host"
+    ? "انتظر حتى ينضم أصدقاؤك ثم ابدأ"
+    : "بانتظار بدء المضيف للعبة... ⏳";
+}
+$("joinBtn").onclick = ()=>{
+  sfx.click();
+  banner("");
+  const code = ($("joinCode").value || "").trim().toUpperCase();
+  const name = ($("joinName").value || "").trim() || "لاعب";
+  if(code.length < 4){ $("connMsg").textContent = "أدخل رمز الغرفة الصحيح (من المضيف)"; $("connMsg").className = "conn-msg err"; return; }
+  if(typeof Peer === "undefined"){
+    $("connMsg").textContent = "تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت.";
+    $("connMsg").className = "conn-msg err";
+    return;
+  }
+  $("connMsg").textContent = "جارٍ الاتصال بالغرفة...";
+  $("connMsg").className = "conn-msg";
+  if(peer) peer.destroy();
+  peer = new Peer({debug:0});
+  peer.on("open", ()=>{
+    myId = peer.id;
+    conn = peer.connect(PEER_PREFIX + code, {reliable:true});
+    conn.on("open", ()=>{
+      conn.send({type:"join", name});
+    });
+    conn.on("data", d=>{
+      if(!d || !d.type) return;
+      if(d.type === "welcome"){
+        myId = d.yourId;
+        role = "guest";
+        $("connMsg").textContent = "";
+        lobbyRender();
+        show("s-lobby");
+        sfx.join();
+      } else if(d.type === "full"){
+        $("connMsg").textContent = "الغرفة ممتلئة (٦ لاعبين)";
+        $("connMsg").className = "conn-msg err";
+      } else if(d.type === "lobby"){
+        players = d.players || [];
+        if(role !== "guest") role = "guest";
+        myId = myId || (d.players || []).find(p=>p.id===peer.id)?.id;
+        lobbyRender();
+        if(!d.started) show("s-lobby");
+      } else if(d.type === "snapshot"){
+        if(role !== "guest") role = "guest";
+        renderGuest(d.data);
+      } else if(d.type === "reset"){
+        stageIdx = 0; qIdx = 0; turn = 0;
+        lobbyRender();
+        show("s-lobby");
+      }
+    });
+    conn.on("close", ()=>{ guestLost(); });
+    conn.on("error", ()=>{ guestLost(); });
+  });
+  peer.on("error", err=>{
+    if(err.type === "peer-unavailable"){
+      $("connMsg").textContent = "لا توجد غرفة بهذا الرمز! تأكد من الرمز";
+      $("connMsg").className = "conn-msg err";
+    } else {
+      $("connMsg").textContent = "فشل الاتصال: " + err.type;
+      $("connMsg").className = "conn-msg err";
+    }
+  });
+};
+function guestLost(){
+  banner("انقطع الاتصال بالمضيف 😢", true);
+  if(role === "guest"){ role = "local"; }
+}
+function sendAnswer(i){
+  if(conn && conn.open) conn.send({type:"answer", i});
+}
+
+/* ===== عرض حالة الضيف ===== */
+function renderGuest(s){
+  players = s.players || [];
+  if(!myId && players.length) myId = players[players.length-1].id;
+  switch(s.screen){
+    case "intro":{
+      const st = s.stage;
+      $("introIcon").textContent = st.i;
+      $("introStage").textContent = `المرحلة ${st.n} من ٢٠`;
+      $("introTitle").textContent = st.t;
+      $("introInfo").textContent = st.info;
+      const df = $("introDiff");
+      df.textContent = DIFF[st.d];
+      df.className = "diff d"+st.d;
+      const tb = $("introTable"); tb.innerHTML = "";
+      players.forEach(p=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><span class="chip" style="background:${p.color}"></span> ${p.name}</td>
+                        <td class="score">${p.score}</td>`;
+        tb.appendChild(tr);
+      });
+      $("introBtn").style.display = "none";
+      $("introWait").style.display = "block";
+      $("introWait").textContent = "بانتظار بدء المضيف للمرحلة... ⏳";
+      buildProgress();
+      show("s-intro");
+      break;
+    }
+    case "question":{
+      const q = s.question, tp = players.find(p=>p.id === s.turnId) || {};
+      gTurnId = s.turnId; gPhase = s.phase; gPicked = s.picked;
+      const turnEl = $("turn");
+      turnEl.querySelector(".chip").style.background = s.turnColor || "#888";
+      $("turnName").textContent = `دور: ${s.turnName}`;
+      $("qmeta").textContent = `سؤال ${q.idx} من ${q.total} • المرحلة ${s.stage.n}`;
+      $("qtext").textContent = q.q;
+      $("feedback").textContent = s.feedback.text;
+      $("feedback").className = "feedback " + s.feedback.cls;
+      const opts = $("opts"); opts.innerHTML = "";
+      const letters = ["أ","ب","ج","د"];
+      const mine = s.turnId === myId;
+      q.opts.forEach((opt,i)=>{
+        const b = document.createElement("button");
+        let cls = "opt";
+        if(s.phase === "revealed"){
+          cls += " disabled";
+          if(i === q.a) cls += " correct";
+          if(i === s.picked && i !== q.a) cls += " wrong";
+        } else if(!mine){
+          cls += " lock";
+        }
+        b.className = cls;
+        b.innerHTML = `<span class="k">${letters[i]}</span><span>${opt}</span>`;
+        b.onclick = ()=>{
+          if(!mine || s.phase !== "active") return;
+          sendAnswer(i);
+          b.classList.add("lock");
+        };
+        opts.appendChild(b);
+      });
+      const timer = $("timer"), fill = $("timerFill");
+      fill.style.transition = "none";
+      const remain = s.endsAt ? Math.max(0,(s.endsAt - Date.now())/1000) : 0;
+      const pct = Math.max(0, Math.min(100, remain/20*100));
+      fill.style.width = pct + "%";
+      timer.classList.toggle("low", remain <= 5);
+      if(s.phase === "active" && remain > 0){
+        clearInterval(timerId);
+        timerId = setInterval(()=>{
+          const r = Math.max(0,(s.endsAt - Date.now())/1000);
+          fill.style.width = (r/20*100)+"%";
+          timer.classList.toggle("low", r <= 5);
+          if(r <= 0) clearInterval(timerId);
+        },200);
+      } else {
+        clearInterval(timerId);
+      }
+      buildProgress();
+      show("s-question");
+      break;
+    }
+    case "stageend":{
+      buildProgress();
+      const last = s.stage && s.stage.n === STAGES.length;
+      $("stageEndIcon").textContent = last ? "🏆" : "🎉";
+      $("stageEndTitle").textContent = last ? "التحدي انتهى!" : "نهاية المرحلة";
+      const tb = $("stageEndTable"); tb.innerHTML = "";
+      [...players].sort((a,b)=>b.score-a.score).forEach(p=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><span class="chip" style="background:${p.color}"></span> ${p.name}</td>
+                        <td class="score">${p.score}</td>`;
+        tb.appendChild(tr);
+      });
+      $("stageEndBtn").style.display = "none";
+      $("stageEndWait").style.display = "block";
+      $("stageEndWait").textContent = last ? "بانتظار المضيف للنتيجة النهائية..." : "بانتظار المضيف للمرحلة التالية... ⏳";
+      show("s-stageend");
+      break;
+    }
+    case "final":{
+      renderGuestFinal(players);
+      break;
+    }
+  }
+}
+function renderGuestFinal(pl){
+  const sorted = [...pl].sort((a,b)=>b.score-a.score);
+  const top = sorted[0].score;
+  const winners = pl.filter(p=>p.score === top);
+  $("finalIcon").textContent = "🏆";
+  $("finalTitle").textContent = "انتهى التحدي!";
+  $("finalWinner").innerHTML = winners.length > 1
+    ? `تعادل! 🥳 الفائزون: ${winners.map(w=>`<span style="color:${w.color}">${w.name}</span>`).join(" و ")}`
+    : `🏆 الفائز: <span style="color:${sorted[0].color}">${sorted[0].name}</span> برصيد ${top} نقطة!`;
+  const pd = $("podium"); pd.innerHTML = "";
+  if(pl.length >= 3){
+    const medals = ["🥇","🥈","🥉"];
+    const order = [sorted[1], sorted[0], sorted[2]];
+    order.forEach((p,i)=>{
+      if(!p) return;
+      const col = document.createElement("div");
+      col.className = "pcol " + (i===1?"g1":i===0?"g2":"g3");
+      col.innerHTML = `<div class="medal">${medals[i==1?0:i==0?1:2]}</div>
+        <div class="pname" style="color:${p.color}">${p.name}</div>
+        <div class="bar ${i===1?"g1":i===0?"g2":"g3"}"><span>${p.score}</span></div>`;
+      pd.appendChild(col);
+    });
+  }
+  const ft = $("finalTable"); ft.innerHTML = "";
+  sorted.forEach((p,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i+1}</td>
+      <td><span class="chip" style="background:${p.color}"></span> ${p.name}</td>
+      <td><b style="color:var(--gold-soft)">${p.score}</b></td>`;
+    ft.appendChild(tr);
+  });
+  $("restartBtn").style.display = "none";
+  $("finalWait").style.display = "block";
+  $("finalWait").textContent = "بانتظار المضيف للعب جولة جديدة...";
+  document.querySelectorAll("#progress .dot").forEach(d=>d.classList.add("done"));
+  sfx.win();
+  confetti();
+  show("s-final");
+}
+
+/* ====================== الكونفيتي ====================== */
+function confetti(){
+  const c = $("fx"), ctx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const parts = [];
+  for(let i=0;i<140;i++){
+    parts.push({
+      x: Math.random()*c.width,
+      y: -20 - Math.random()*c.height*.4,
+      w: 6+Math.random()*6,
+      h: 10+Math.random()*8,
+      vy: 2+Math.random()*3.2,
+      vx: (Math.random()-.5)*1.6,
+      rot: Math.random()*Math.PI,
+      vr: (Math.random()-.5)*.15,
+      color: PLAYER_COLORS[Math.floor(Math.random()*PLAYER_COLORS.length)]
+    });
+  }
+  let frames = 0;
+  (function tick(){
+    ctx.clearRect(0,0,c.width,c.height);
+    parts.forEach(p=>{
+      p.y += p.vy; p.x += p.vx; p.rot += p.vr;
+      if(p.y > c.height){ p.y = -20; p.x = Math.random()*c.width; }
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(frames++ < 300) requestAnimationFrame(tick);
+    else ctx.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+/* ====================== لوحة المفاتيح ====================== */
+document.addEventListener("keydown", e=>{
+  if(!$("s-question").classList.contains("active")) return;
+  if(["1","2","3","4"].includes(e.key)){
+    if(role === "guest"){
+      if(gTurnId === myId && gPhase === "active"){
+        sendAnswer(+e.key-1);
+      }
+    } else {
+      answer(+e.key-1);
+    }
+  }
+});
+
+/* ====================== التهيئة ====================== */
+function setMode(m){
+  document.querySelectorAll(".mode button").forEach(b=>b.classList.remove("on"));
+  document.querySelector(m === "local" ? "#modeLocal" : "#modeOnline").classList.add("on");
+  $("localPanel").style.display = m === "local" ? "block" : "none";
+  $("onlinePanel").style.display = m === "online" ? "block" : "none";
+}
+$("modeLocal").onclick = ()=>{ sfx.click(); setMode("local"); };
+$("modeOnline").onclick = ()=>{ sfx.click(); setMode("online"); };
+$("startBtn").onclick = ()=>{ sfx.click(); startLocalGame(); };
+
+/* فتح رابط بغرفة جاهزة: ?room=XXXXX */
+(function(){
+  const p = new URLSearchParams(location.search).get("room");
+  if(p){
+    setMode("online");
+    $("joinCode").value = p.toUpperCase();
+  }
+})();
+
+buildSetup();
+</script>
+</body>
+</html>
